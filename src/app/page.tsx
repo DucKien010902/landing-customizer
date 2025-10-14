@@ -7,11 +7,18 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // Check if user is logged in
+    // Check if user is logged in and has valid token
     const isLoggedIn = localStorage.getItem('isLoggedIn');
-    if (isLoggedIn) {
+    const authToken = localStorage.getItem('authToken');
+    
+    if (isLoggedIn && authToken) {
+      // User has login state and token, redirect to home
       router.push('/home');
     } else {
+      // No valid login state or token, redirect to login
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('user');
       router.push('/login');
     }
   }, [router]);

@@ -2,78 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
-
-interface Template {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  image: string;
-  tags: string[];
-  isPopular?: boolean;
-}
-
-const projectTemplates: Template[] = [
-  {
-    id: '1',
-    name: 'Landing Page Doanh nghiệp',
-    description: 'Template hiện đại cho trang chủ doanh nghiệp với thiết kế chuyên nghiệp',
-    category: 'Business',
-    image: '/template-business.jpg',
-    tags: ['Corporate', 'Professional', 'Modern'],
-    isPopular: true
-  },
-  {
-    id: '2',
-    name: 'Portfolio Cá nhân',
-    description: 'Showcase công việc và kỹ năng của bạn với thiết kế sáng tạo',
-    category: 'Portfolio',
-    image: '/template-portfolio.jpg',
-    tags: ['Creative', 'Personal', 'Showcase']
-  },
-  {
-    id: '3',
-    name: 'E-commerce Store',
-    description: 'Template hoàn chỉnh cho cửa hàng trực tuyến với giỏ hàng và thanh toán',
-    category: 'E-commerce',
-    image: '/template-ecommerce.jpg',
-    tags: ['Shopping', 'Store', 'Payment'],
-    isPopular: true
-  },
-  {
-    id: '4',
-    name: 'Blog & Magazine',
-    description: 'Thiết kế tối ưu cho blog và tạp chí trực tuyến',
-    category: 'Blog',
-    image: '/template-blog.jpg',
-    tags: ['Content', 'News', 'Articles']
-  },
-  {
-    id: '5',
-    name: 'Restaurant & Cafe',
-    description: 'Template đặc biệt cho nhà hàng và quán cafe với menu trực tuyến',
-    category: 'Restaurant',
-    image: '/template-restaurant.jpg',
-    tags: ['Food', 'Menu', 'Booking']
-  },
-  {
-    id: '6',
-    name: 'SaaS Landing',
-    description: 'Landing page cho sản phẩm SaaS với pricing và features',
-    category: 'SaaS',
-    image: '/template-saas.jpg',
-    tags: ['Software', 'Subscription', 'Features'],
-    isPopular: true
-  }
-];
-
-const categories = ['All', 'Business', 'Portfolio', 'E-commerce', 'Blog', 'Restaurant', 'SaaS'];
+import AdminLayout from '@/components/AdminLayout';
+import { Building2, Award, Users, TrendingUp, Mail, Phone, MapPin, ChevronRight, Star, Sparkles } from 'lucide-react';
 
 export default function Home() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [searchTerm, setSearchTerm] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activeTab, setActiveTab] = useState('vision');
   const router = useRouter();
 
   useEffect(() => {
@@ -85,166 +19,282 @@ export default function Home() {
     }
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('isLoggedIn');
-    router.push('/login');
-  };
+  const features = [
+    {
+      icon: <Award className="w-8 h-8" />,
+      title: "Uy tín hàng đầu",
+      desc: "Đối tác tin cậy với hơn 10 năm kinh nghiệm"
+    },
+    {
+      icon: <Users className="w-8 h-8" />,
+      title: "Đội ngũ chuyên nghiệp",
+      desc: "Tư vấn tận tâm, chuyên môn cao"
+    },
+    {
+      icon: <TrendingUp className="w-8 h-8" />,
+      title: "Giá trị bền vững",
+      desc: "Đầu tư thông minh, lợi nhuận tối ưu"
+    },
+    {
+      icon: <Building2 className="w-8 h-8" />,
+      title: "Dự án đa dạng",
+      desc: "Danh mục bất động sản phong phú"
+    }
+  ];
 
-  const filteredTemplates = projectTemplates.filter(template => {
-    const matchesCategory = selectedCategory === 'All' || template.category === selectedCategory;
-    const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         template.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesCategory && matchesSearch;
-  });
+  const stats = [
+    { number: "500+", label: "Khách hàng tin tưởng" },
+    { number: "100+", label: "Dự án thành công" },
+    { number: "98%", label: "Khách hàng hài lòng" },
+    { number: "10+", label: "Năm kinh nghiệm" }
+  ];
 
   if (!isLoggedIn) {
-    return <div className="min-h-screen flex items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-    </div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C9A860]"></div>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <Image
-                className="h-8 w-auto dark:invert"
-                src="/next.svg"
-                alt="Logo"
-                width={100}
-                height={25}
-              />
-              <h1 className="ml-4 text-xl font-semibold text-gray-900 dark:text-white">
-                Landing Customizer
-              </h1>
-            </div>
-            
-            <div className="flex items-center space-x-4">
-              <div className="text-sm text-gray-600 dark:text-gray-400">
-                Chào mừng bạn!
-              </div>
-              <button
-                onClick={handleLogout}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md text-sm font-medium"
-              >
-                Đăng xuất
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <AdminLayout>
+      <div className="bg-white min-h-screen">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            Chọn Template Dự Án
-          </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto">
-            Khám phá bộ sưu tập template đa dạng để tạo ra website hoàn hảo cho dự án của bạn
-          </p>
-        </div>
-
-        {/* Search and Filter */}
-        <div className="mb-8 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                placeholder="Tìm kiếm template..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
-              />
-            </div>
+        <section className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-white">
+          {/* Decorative Background */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute top-20 left-10 w-72 h-72 bg-[#C9A860] rounded-full blur-3xl"></div>
+            <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#C9A860] rounded-full blur-3xl"></div>
           </div>
-          
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  selectedCategory === category
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'
-                }`}
-              >
-                {category === 'All' ? 'Tất cả' : category}
+
+          <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 text-center">
+            {/* Logo Section */}
+            <div className="mb-8 flex justify-center">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-[#C9A860] opacity-20 blur-2xl rounded-full group-hover:opacity-30 transition-opacity"></div>
+                <div className="relative bg-gradient-to-br from-[#C9A860] to-[#E5D4A6] w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl hover:scale-105 transition-transform duration-300">
+                  <Building2 className="w-10 h-10 text-[#1A3F47]" />
+                </div>
+              </div>
+            </div>
+
+            {/* Main Heading */}
+            <h1 className="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+              <span className="bg-gradient-to-r from-[#1A3F47] via-[#C9A860] to-[#1A3F47] bg-clip-text text-transparent">
+                NAM SƠN LAND
+              </span>
+            </h1>
+            
+            <p className="text-[#C9A860] text-lg md:text-xl font-light tracking-widest uppercase mb-6">
+              A Happy Approach to Real Estate Sales
+            </p>
+
+            <p className="text-gray-600 text-base md:text-lg max-w-3xl mx-auto mb-10 leading-relaxed">
+              Đối tác tin cậy trong hành trình đầu tư bất động sản của bạn. 
+              Chúng tôi kiến tạo giá trị bền vững và trao gửi niềm tin qua từng giao dịch.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+              <button className="group px-8 py-3 bg-gradient-to-r from-[#C9A860] to-[#E5D4A6] text-[#1A3F47] font-bold rounded-full hover:shadow-2xl hover:shadow-[#C9A860]/50 transition-all duration-300 flex items-center gap-2">
+                Khám phá dự án
+                <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
-            ))}
-          </div>
-        </div>
+              <button className="px-8 py-3 border-2 border-[#C9A860] text-[#C9A860] font-semibold rounded-full hover:bg-[#C9A860] hover:text-[#1A3F47] transition-all duration-300">
+                Liên hệ tư vấn
+              </button>
+            </div>
 
-        {/* Templates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTemplates.map((template) => (
-            <div
-              key={template.id}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer group"
-            >
-              <div className="relative">
-                <div className="w-full h-48 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-t-lg flex items-center justify-center">
-                  <div className="text-white text-6xl opacity-20">
-                    📄
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+              {stats.map((stat, idx) => (
+                <div key={idx} className="text-center p-4 bg-white/80 rounded-xl backdrop-blur-sm border border-gray-200 hover:border-[#C9A860]/50 hover:shadow-lg transition-all">
+                  <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-[#C9A860] to-[#E5D4A6] bg-clip-text text-transparent mb-2">
+                    {stat.number}
+                  </div>
+                  <div className="text-gray-600 text-xs uppercase tracking-wider">
+                    {stat.label}
                   </div>
                 </div>
-                {template.isPopular && (
-                  <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">
-                    Phổ biến
-                  </div>
-                )}
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section className="py-16 px-6 bg-gray-50">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#C9A860]/10 rounded-full mb-4">
+                <Sparkles className="w-4 h-4 text-[#C9A860]" />
+                <span className="text-[#C9A860] text-sm font-semibold uppercase tracking-wider">Ưu điểm nổi bật</span>
               </div>
-              
-              <div className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                  {template.name}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                  {template.description}
+              <h2 className="text-3xl md:text-4xl font-bold text-[#1A3F47] mb-4">
+                Vì sao chọn <span className="text-[#C9A860]">Nam Sơn Land</span>?
+              </h2>
+              <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#C9A860] to-transparent mx-auto"></div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {features.map((feature, idx) => (
+                <div 
+                  key={idx}
+                  className="group p-6 bg-white rounded-2xl border border-gray-200 hover:border-[#C9A860] transition-all duration-300 hover:shadow-xl hover:shadow-[#C9A860]/20 hover:-translate-y-2"
+                >
+                  <div className="text-[#C9A860] mb-4 group-hover:scale-110 transition-transform duration-300">
+                    {feature.icon}
+                  </div>
+                  <h3 className="text-lg font-bold text-[#1A3F47] mb-2">{feature.title}</h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">{feature.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* About Section with Tabs */}
+        <section className="py-16 px-6 bg-white">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold text-[#1A3F47] mb-4">
+                Về <span className="text-[#C9A860]">chúng tôi</span>
+              </h2>
+              <div className="w-24 h-1 bg-gradient-to-r from-transparent via-[#C9A860] to-transparent mx-auto"></div>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex justify-center gap-3 mb-10 flex-wrap">
+              {['vision', 'mission', 'values'].map((tab) => (
+                <button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-6 py-2.5 rounded-full font-semibold transition-all duration-300 text-sm ${
+                    activeTab === tab
+                      ? 'bg-gradient-to-r from-[#C9A860] to-[#E5D4A6] text-white shadow-lg shadow-[#C9A860]/30'
+                      : 'bg-gray-100 text-gray-600 hover:text-[#C9A860] border border-gray-200 hover:border-[#C9A860]/40'
+                  }`}
+                >
+                  {tab === 'vision' && 'Tầm nhìn'}
+                  {tab === 'mission' && 'Sứ mệnh'}
+                  {tab === 'values' && 'Giá trị'}
+                </button>
+              ))}
+            </div>
+
+            {/* Tab Content */}
+            <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 md:p-10 border border-gray-200 shadow-xl">
+              {activeTab === 'vision' && (
+                <div className="text-center">
+                  <h3 className="text-2xl md:text-3xl font-bold text-[#C9A860] mb-4">Tầm nhìn</h3>
+                  <p className="text-gray-600 text-base md:text-lg leading-relaxed max-w-3xl mx-auto">
+                    Trở thành đơn vị phân phối bất động sản hàng đầu Việt Nam, được khách hàng tin tưởng 
+                    và đối tác trân trọng. Chúng tôi hướng tới việc kiến tạo không gian sống lý tưởng cho 
+                    hàng triệu gia đình Việt.
+                  </p>
+                </div>
+              )}
+              {activeTab === 'mission' && (
+                <div className="text-center">
+                  <h3 className="text-2xl md:text-3xl font-bold text-[#C9A860] mb-4">Sứ mệnh</h3>
+                  <p className="text-gray-600 text-base md:text-lg leading-relaxed max-w-3xl mx-auto">
+                    Cung cấp dịch vụ tư vấn bất động sản chuyên nghiệp, minh bạch và tận tâm. 
+                    Đồng hành cùng khách hàng trong từng bước đi để tìm kiếm và sở hữu 
+                    tài sản có giá trị thực sự.
+                  </p>
+                </div>
+              )}
+              {activeTab === 'values' && (
+                <div className="text-center">
+                  <h3 className="text-2xl md:text-3xl font-bold text-[#C9A860] mb-4">Giá trị cốt lõi</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-6">
+                    <div className="p-6 bg-white rounded-xl border border-gray-200 hover:border-[#C9A860]/50 hover:shadow-lg transition-all">
+                      <Star className="w-8 h-8 text-[#C9A860] mx-auto mb-3" />
+                      <h4 className="text-lg font-bold text-[#1A3F47] mb-2">Uy tín</h4>
+                      <p className="text-gray-600 text-sm">Minh bạch trong từng giao dịch</p>
+                    </div>
+                    <div className="p-6 bg-white rounded-xl border border-gray-200 hover:border-[#C9A860]/50 hover:shadow-lg transition-all">
+                      <Star className="w-8 h-8 text-[#C9A860] mx-auto mb-3" />
+                      <h4 className="text-lg font-bold text-[#1A3F47] mb-2">Chuyên nghiệp</h4>
+                      <p className="text-gray-600 text-sm">Đội ngũ giàu kinh nghiệm</p>
+                    </div>
+                    <div className="p-6 bg-white rounded-xl border border-gray-200 hover:border-[#C9A860]/50 hover:shadow-lg transition-all">
+                      <Star className="w-8 h-8 text-[#C9A860] mx-auto mb-3" />
+                      <h4 className="text-lg font-bold text-[#1A3F47] mb-2">Tận tâm</h4>
+                      <p className="text-gray-600 text-sm">Đặt lợi ích khách hàng lên hàng đầu</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact Section */}
+        <section className="py-16 px-6 bg-gray-50">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold text-[#1A3F47] mb-4">
+                Liên hệ <span className="text-[#C9A860]">với chúng tôi</span>
+              </h2>
+              <p className="text-gray-600 text-base">Chúng tôi luôn sẵn sàng lắng nghe và hỗ trợ bạn</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+              <div className="text-center p-6 bg-white rounded-2xl border border-gray-200 hover:border-[#C9A860] hover:shadow-lg transition-all duration-300 group">
+                <div className="inline-block p-4 bg-[#C9A860]/10 rounded-full mb-4 group-hover:bg-[#C9A860]/20 transition-colors">
+                  <MapPin className="w-8 h-8 text-[#C9A860]" />
+                </div>
+                <h3 className="text-lg font-bold text-[#1A3F47] mb-3">Địa chỉ</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Tầng 2, CT3, Khu ĐTM Nghĩa Đô<br />
+                  Phường Cổ Nhuế 1, Quận Bắc Từ Liêm<br />
+                  Hà Nội, Việt Nam
                 </p>
-                
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {template.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
+              </div>
+
+              <div className="text-center p-6 bg-white rounded-2xl border border-gray-200 hover:border-[#C9A860] hover:shadow-lg transition-all duration-300 group">
+                <div className="inline-block p-4 bg-[#C9A860]/10 rounded-full mb-4 group-hover:bg-[#C9A860]/20 transition-colors">
+                  <Mail className="w-8 h-8 text-[#C9A860]" />
                 </div>
-                
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
-                    {template.category}
-                  </span>
-                  <button className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors">
-                    Sử dụng
-                  </button>
+                <h3 className="text-lg font-bold text-[#1A3F47] mb-3">Email</h3>
+                <a href="mailto:namsonland22@gmail.com" className="text-[#C9A860] hover:underline text-sm md:text-base break-all">
+                  namsonland22@gmail.com
+                </a>
+              </div>
+
+              <div className="text-center p-6 bg-white rounded-2xl border border-gray-200 hover:border-[#C9A860] hover:shadow-lg transition-all duration-300 group">
+                <div className="inline-block p-4 bg-[#C9A860]/10 rounded-full mb-4 group-hover:bg-[#C9A860]/20 transition-colors">
+                  <Phone className="w-8 h-8 text-[#C9A860]" />
                 </div>
+                <h3 className="text-lg font-bold text-[#1A3F47] mb-3">Hotline</h3>
+                <a href="tel:+84xxxxxxxxx" className="text-[#C9A860] hover:underline text-base">
+                  +84 xxx xxx xxx
+                </a>
               </div>
             </div>
-          ))}
-        </div>
 
-        {filteredTemplates.length === 0 && (
-          <div className="text-center py-12">
-            <div className="text-gray-400 text-6xl mb-4">🔍</div>
-            <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-              Không tìm thấy template
-            </h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              Thử thay đổi từ khóa tìm kiếm hoặc danh mục
+            {/* CTA */}
+            <div className="text-center">
+              <button className="px-10 py-3.5 bg-gradient-to-r from-[#C9A860] to-[#E5D4A6] text-white text-base font-bold rounded-full hover:shadow-2xl hover:shadow-[#C9A860]/50 transition-all duration-300 hover:scale-105">
+                Đặt lịch tư vấn ngay
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="bg-white border-t border-gray-200 py-6">
+          <div className="max-w-7xl mx-auto px-6 text-center">
+            <p className="text-gray-600 text-sm">
+              © 2025 <span className="text-[#C9A860] font-semibold">Nam Sơn Land</span>. All rights reserved.
+            </p>
+            <p className="text-gray-500 text-xs mt-2">
+              A Happy Approach to Real Estate Sales
             </p>
           </div>
-        )}
-      </main>
-    </div>
+        </footer>
+      </div>
+    </AdminLayout>
   );
 }
