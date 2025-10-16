@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Header from './Header';
+import PageTransition from './PageTransition';
 import React from 'react';
 
 const menu = [
@@ -116,7 +117,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={item.path}
                 href={item.path}
-                className={`flex items-center rounded-lg font-medium transition-all duration-200 group ${sidebarCollapsed ? 'justify-center px-3 py-3' : 'px-3 py-3'} ${pathname === item.path
+                prefetch={true}
+                className={`flex items-center rounded-lg font-medium nav-transition group ${sidebarCollapsed ? 'justify-center px-3 py-3' : 'px-3 py-3'} ${pathname === item.path
                     ? 'bg-gradient-to-r from-[#C9A860]/30 to-[#D4AF37]/30 text-white shadow-sm border-l-4 border-[#C9A860]'
                     : 'text-white/80 hover:bg-gradient-to-r hover:from-[#C9A860]/20 hover:to-[#D4AF37]/20 hover:text-white'
                   }`}
@@ -161,7 +163,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Main content */}
         <main className={`flex-1 bg-white rounded-tl-2xl shadow-lg transition-all duration-300 ${sidebarCollapsed ? 'ml-0' : 'ml-0'}`}>
           <div className="p-6">
-            {children}
+            <PageTransition>
+              {children}
+            </PageTransition>
           </div>
         </main>
       </div>

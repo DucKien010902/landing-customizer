@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AdminLayout from '@/components/AdminLayout';
+import ContentWrapper from '@/components/ContentWrapper';
 
 interface User {
   id: string;
@@ -146,7 +146,7 @@ export default function PermissionsPage() {
   };
 
   return (
-    <AdminLayout>
+    <ContentWrapper>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -383,6 +383,6 @@ export default function PermissionsPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </ContentWrapper>
   );
 }

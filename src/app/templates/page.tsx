@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import AdminLayout from '@/components/AdminLayout';
+import ContentWrapper from '@/components/ContentWrapper';
 
 interface Template {
   id: string;
@@ -91,7 +91,7 @@ export default function TemplatesPage() {
   };
 
   return (
-    <AdminLayout>
+    <ContentWrapper>
       <div className="max-w-7xl mx-auto">
         {/* Hero Section */}
         <div className="text-center mb-8">
@@ -200,6 +200,6 @@ export default function TemplatesPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </ContentWrapper>
   );
 }

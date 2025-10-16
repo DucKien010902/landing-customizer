@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AdminLayout from '@/components/AdminLayout';
+import ContentWrapper from '@/components/ContentWrapper';
 import { Building2, Award, Users, TrendingUp, Mail, Phone, MapPin, ChevronRight, Star, Sparkles } from 'lucide-react';
 
 export default function Home() {
@@ -58,7 +58,7 @@ export default function Home() {
   }
 
   return (
-    <AdminLayout>
+    <ContentWrapper>
       <div className="bg-white min-h-screen">
         {/* Hero Section */}
         <section className="relative overflow-hidden bg-gradient-to-br from-gray-50 to-white">
@@ -295,6 +295,6 @@ export default function Home() {
           </div>
         </footer>
       </div>
-    </AdminLayout>
+    </ContentWrapper>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import AdminLayout from '@/components/AdminLayout';
+import ContentWrapper from '@/components/ContentWrapper';
 
 interface LandingPage {
   id: string;
@@ -113,7 +113,7 @@ export default function LandingPagesPage() {
   };
 
   return (
-    <AdminLayout>
+    <ContentWrapper>
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
@@ -329,6 +329,6 @@ export default function LandingPagesPage() {
           </div>
         )}
       </div>
-    </AdminLayout>
+    </ContentWrapper>
   );
 }
