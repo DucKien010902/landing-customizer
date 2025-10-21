@@ -5,11 +5,13 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Header from './Header';
 import PageTransition from './PageTransition';
+import { useRole } from '../hooks/useRole';
 import React from 'react';
 
-const menu = [
+// Base menu items available to all users
+const baseMenu = [
   {
-    label: 'Dashboard',
+    label: 'Home',
     path: '/home',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -26,15 +28,21 @@ const menu = [
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
       </svg>
     )
-  },
+  }
+];
+
+// Admin-only menu items
+const adminMenu = [
   {
-    label: 'D/s Landing Pages',
-    path: '/landing-pages',
+    label: 'Sections',
+    path: '/sections',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
       </svg>
-    )
+    ),
+    adminOnly: true,
+    badge: 'Admin'
   },
   {
     label: 'Phân quyền',
@@ -43,8 +51,9 @@ const menu = [
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
       </svg>
-    )
-  },
+    ),
+    adminOnly: true
+  }
 ];
 
 interface PersistentLayoutProps {
@@ -55,6 +64,7 @@ interface PersistentLayoutProps {
 export default function PersistentLayout({ children, showLayout = true }: PersistentLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const { isAdmin, isLoading } = useRole();
   
   // Initialize with false to match server render, then sync with localStorage
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -100,7 +110,7 @@ export default function PersistentLayout({ children, showLayout = true }: Persis
             {!sidebarCollapsed && (
               <div className="flex items-center gap-2 mb-3">
                 <h2 className="text-xs font-semibold text-[#C9A860] uppercase tracking-wide">
-                  Menu
+                  Menu {isAdmin && <span className="ml-2 px-2 py-0.5 text-xs bg-red-600 text-white rounded-full">ADMIN</span>}
                 </h2>
                 <div className="flex-1 h-px bg-gradient-to-r from-[#C9A860]/50 to-transparent"></div>
               </div>
@@ -124,7 +134,8 @@ export default function PersistentLayout({ children, showLayout = true }: Persis
 
           {/* Navigation */}
           <nav className="p-4 space-y-2">
-            {menu.map(item => (
+            {/* Base menu items */}
+            {baseMenu.map(item => (
               <Link
                 key={item.path}
                 href={item.path}
@@ -144,6 +155,33 @@ export default function PersistentLayout({ children, showLayout = true }: Persis
                 <div className={`ml-auto w-2 h-2 bg-[#C9A860] rounded-full transition-all duration-300 ease-in-out ${sidebarCollapsed || pathname !== item.path ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}`}></div>
               </Link>
             ))}
+            
+            {/* Admin menu items - Only show when user is admin */}
+            {!isLoading && isAdmin && adminMenu.map(item => (
+              <Link
+                key={item.path}
+                href={item.path}
+                prefetch={true}
+                className={`flex items-center rounded-lg font-medium nav-transition group ${sidebarCollapsed ? 'justify-center px-3 py-3' : 'px-3 py-3'} ${pathname === item.path
+                    ? 'bg-gradient-to-r from-[#C9A860]/30 to-[#D4AF37]/30 text-white shadow-sm border-l-4 border-[#C9A860]'
+                    : 'text-white/80 hover:bg-gradient-to-r hover:from-[#C9A860]/20 hover:to-[#D4AF37]/20 hover:text-white'
+                  }`}
+                title={sidebarCollapsed ? item.label : ''}
+              >
+                <div className={`flex-shrink-0 ${pathname === item.path ? 'text-[#C9A860]' : 'text-white/60 group-hover:text-[#C9A860]'}`}>
+                  {item.icon}
+                </div>
+                <span className={`ml-3 text-sm font-medium truncate overflow-hidden transition-all duration-300 ease-in-out ${sidebarCollapsed ? 'opacity-0 w-0 -translate-x-2' : 'opacity-100 w-auto translate-x-0'}`}>
+                  {item.label}
+                  {item.badge && !sidebarCollapsed && (
+                    <span className="ml-2 px-1.5 py-0.5 text-xs bg-[#C9A860] text-white rounded-full">
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+                <div className={`ml-auto w-2 h-2 bg-[#C9A860] rounded-full transition-all duration-300 ease-in-out ${sidebarCollapsed || pathname !== item.path ? 'opacity-0 scale-0' : 'opacity-100 scale-100'}`}></div>
+              </Link>
+            ))}
           </nav>
 
           {/* Footer */}
@@ -151,7 +189,7 @@ export default function PersistentLayout({ children, showLayout = true }: Persis
             <div className="absolute bottom-4 left-4 right-4">
               <div className="p-3 bg-black/20 rounded-lg border border-[#C9A860]/20">
                 <p className="text-xs text-[#C9A860]/80 text-center">
-                  Landing Customizer v1.0
+                  Landing Customizer v1.6.27
                 </p>
               </div>
             </div>

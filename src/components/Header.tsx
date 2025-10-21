@@ -10,9 +10,14 @@ interface HeaderProps {
 }
 
 interface User {
-  name: string;
+  id: string;
+  username: string;
   email: string;
+  phoneNumber: string;
   role: string;
+  isActive: boolean;
+  canAccessCustomize: boolean;
+  lastLogin: string;
 }
 
 const Header: React.FC<HeaderProps> = ({ onLogout, children }) => {
@@ -23,27 +28,17 @@ const Header: React.FC<HeaderProps> = ({ onLogout, children }) => {
   useEffect(() => {
     // Lấy thông tin user từ localStorage
     const userData = localStorage.getItem('user');
-    console.log("userData",userData)
     if (userData && userData !== 'undefined' && userData !== 'null') {
       try {
         const parsedUser = JSON.parse(userData);
         setUser(parsedUser);
       } catch (error) {
-        // Xóa dữ liệu không hợp lệ và dùng mock data
+        console.error('Error parsing user data:', error);
         localStorage.removeItem('user');
-        setUser({
-          name: 'Nguyễn Văn Admin',
-          email: 'admin@namsonland.com',
-          role: 'Quản trị viên'
-        });
+        setUser(null);
       }
     } else {
-      // Mock data nếu chưa có hoặc dữ liệu không hợp lệ
-      setUser({
-        name: 'Nguyễn Văn Admin',
-        email: 'admin@namsonland.com',
-        role: 'Quản trị viên'
-      });
+      setUser(null);
     }
   }, []);
   // Đóng dropdown khi click bên ngoài
@@ -92,9 +87,16 @@ const Header: React.FC<HeaderProps> = ({ onLogout, children }) => {
           </div>
           <div className="flex items-center space-x-4">
             {/* Greeting with user name */}
-            <div className="text-sm text-[#C9A860]">
-              Chào mừng bạn, <span className="font-semibold">{user?.name || 'Admin'}</span>!
-            </div>
+            {user && (
+              <div className="text-sm text-[#C9A860] flex items-center gap-2">
+                Chào mừng bạn, <span className="font-semibold">{user.username}</span>!
+                {(user.role === 'admin' || user.role === 'Quản trị viên') && (
+                  <span className="px-2 py-1 text-xs bg-red-600 text-white rounded-full font-bold">
+                    ADMIN
+                  </span>
+                )}
+              </div>
+            )}
             
             {/* Avatar Dropdown */}
             <div className="relative">
@@ -104,7 +106,7 @@ const Header: React.FC<HeaderProps> = ({ onLogout, children }) => {
               >
                 <div className="w-8 h-8 bg-gradient-to-br from-[#C9A860] to-[#E5D4A6] rounded-full flex items-center justify-center shadow-lg">
                   <span className="text-sm font-bold text-[#1A3F47]">
-                    {user?.name?.charAt(0) || 'A'}
+                    {user?.username?.charAt(0) || 'A'}
                   </span>
                 </div>
                 <svg 
@@ -125,13 +127,13 @@ const Header: React.FC<HeaderProps> = ({ onLogout, children }) => {
                     <div className="flex items-center space-x-3">
                       <div className="w-10 h-10 bg-gradient-to-br from-[#C9A860] to-[#E5D4A6] rounded-full flex items-center justify-center">
                         <span className="text-lg font-bold text-[#1A3F47]">
-                          {user?.name?.charAt(0) || 'A'}
+                          {user?.username?.charAt(0) || 'A'}
                         </span>
                       </div>
                       <div>
-                        <div className="font-semibold text-[#1A3F47]">{user?.name || 'Admin'}</div>
-                        <div className="text-sm text-gray-500">{user?.email || 'admin@namsonland.com'}</div>
-                        <div className="text-xs text-[#C9A860] font-medium">{getRoleDisplay(user?.role || 'admin')}</div>
+                        <div className="font-semibold text-[#1A3F47]">{user?.username}</div>
+                        <div className="text-sm text-gray-500">{user?.email}</div>
+                        <div className="text-xs text-[#C9A860] font-medium">{getRoleDisplay(user?.role || 'user')}</div>
                       </div>
                     </div>
                   </div>

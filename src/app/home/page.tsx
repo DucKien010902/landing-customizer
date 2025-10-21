@@ -3,12 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ContentWrapper from '@/components/ContentWrapper';
-import { Building2, Award, Users, TrendingUp, Mail, Phone, MapPin, ChevronRight, Star, Sparkles } from 'lucide-react';
+import { useRole } from '../../hooks/useRole';
+import { Building2, Award, Users, TrendingUp, Mail, Phone, MapPin, ChevronRight, Star, Sparkles, Settings, BarChart3, FileText, Layout } from 'lucide-react';
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [activeTab, setActiveTab] = useState('vision');
   const router = useRouter();
+  const { isAdmin } = useRole();
 
   useEffect(() => {
     const loggedIn = localStorage.getItem('isLoggedIn');
@@ -121,6 +123,79 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* Admin Home Section - Only for Admin */}
+        {isAdmin && (
+          <section className="py-16 px-6 bg-gradient-to-r from-red-50 to-red-100 border-y-4 border-red-200">
+            <div className="max-w-7xl mx-auto">
+              <div className="text-center mb-12">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-full mb-4">
+                  <Settings className="w-4 h-4" />
+                  <span className="text-sm font-bold uppercase tracking-wider">Admin Home</span>
+                </div>
+                <h2 className="text-3xl md:text-4xl font-bold text-red-700 mb-4">
+                  Bảng điều khiển quản trị
+                </h2>
+                <p className="text-red-600 max-w-2xl mx-auto">
+                  Quản lý hệ thống, templates và sections dành riêng cho admin
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div 
+                  onClick={() => router.push('/admin')}
+                  className="group p-6 bg-white rounded-2xl border-2 border-red-200 hover:border-red-400 transition-all duration-300 hover:shadow-xl hover:shadow-red-200 hover:-translate-y-2 cursor-pointer"
+                >
+                  <div className="text-red-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <Settings className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-red-700 mb-2">Admin Panel</h3>
+                  <p className="text-red-600 text-sm leading-relaxed">Truy cập bảng điều khiển admin chính</p>
+                </div>
+
+                <div 
+                  onClick={() => router.push('/admin/templates')}
+                  className="group p-6 bg-white rounded-2xl border-2 border-red-200 hover:border-red-400 transition-all duration-300 hover:shadow-xl hover:shadow-red-200 hover:-translate-y-2 cursor-pointer"
+                >
+                  <div className="text-red-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <FileText className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-red-700 mb-2">Templates</h3>
+                  <p className="text-red-600 text-sm leading-relaxed">Quản lý các mẫu landing page</p>
+                </div>
+
+                <div 
+                  onClick={() => router.push('/sections')}
+                  className="group p-6 bg-white rounded-2xl border-2 border-red-200 hover:border-red-400 transition-all duration-300 hover:shadow-xl hover:shadow-red-200 hover:-translate-y-2 cursor-pointer"
+                >
+                  <div className="text-red-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <Layout className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-red-700 mb-2">Sections</h3>
+                  <p className="text-red-600 text-sm leading-relaxed">Quản lý section templates</p>
+                </div>
+
+                <div 
+                  onClick={() => router.push('/admin/landing-pages')}
+                  className="group p-6 bg-white rounded-2xl border-2 border-red-200 hover:border-red-400 transition-all duration-300 hover:shadow-xl hover:shadow-red-200 hover:-translate-y-2 cursor-pointer"
+                >
+                  <div className="text-red-600 mb-4 group-hover:scale-110 transition-transform duration-300">
+                    <BarChart3 className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-red-700 mb-2">Analytics</h3>
+                  <p className="text-red-600 text-sm leading-relaxed">Xem thống kê và báo cáo</p>
+                </div>
+              </div>
+
+              <div className="mt-8 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-100 text-red-700 rounded-lg">
+                  <span className="w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
+                  <span className="text-sm font-medium">Bạn đang trong chế độ Admin</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Features Section */}
         <section className="py-16 px-6 bg-gray-50">

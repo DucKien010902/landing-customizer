@@ -1,205 +1,260 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ContentWrapper from '@/components/ContentWrapper';
+import DeleteConfirmModal from '@/components/DeleteConfirmModal';
+import { landingAPI } from '@/lib/api';
+import { Search, Filter, Star, Eye, Edit, Plus, ExternalLink, Trash2 } from 'lucide-react';
 
-interface Template {
-  id: string;
+interface LandingPage {
+  _id: string;
   name: string;
-  description: string;
-  category: string;
-  image: string;
-  tags: string[];
-  isPopular?: boolean;
+  slug: string;
+  sections: Array<{
+    section: {
+      _id: string;
+      type: string;
+      title: string;
+      templateCode: string;
+      sourceType: string;
+      order: number;
+      data: any[];
+    };
+    order: number;
+    _id: string;
+  }>;
+  createdAt: string;
+  updatedAt: string;
 }
 
-const projectTemplates: Template[] = [
-  {
-    id: '1',
-    name: 'Landing Page Doanh nghiệp',
-    description: 'Template hiện đại cho trang chủ doanh nghiệp với thiết kế chuyên nghiệp',
-    category: 'Business',
-    image: '/template-business.jpg',
-    tags: ['Corporate', 'Professional', 'Modern'],
-    isPopular: true
-  },
-  {
-    id: '2',
-    name: 'Portfolio Cá nhân',
-    description: 'Showcase công việc và kỹ năng của bạn với thiết kế sáng tạo',
-    category: 'Portfolio',
-    image: '/template-portfolio.jpg',
-    tags: ['Creative', 'Personal', 'Showcase']
-  },
-  {
-    id: '3',
-    name: 'E-commerce Store',
-    description: 'Template hoàn chỉnh cho cửa hàng trực tuyến với giỏ hàng và thanh toán',
-    category: 'E-commerce',
-    image: '/template-ecommerce.jpg',
-    tags: ['Shopping', 'Store', 'Payment'],
-    isPopular: true
-  },
-  {
-    id: '4',
-    name: 'Blog & Magazine',
-    description: 'Thiết kế tối ưu cho blog và tạp chí trực tuyến',
-    category: 'Blog',
-    image: '/template-blog.jpg',
-    tags: ['Content', 'News', 'Articles']
-  },
-  {
-    id: '5',
-    name: 'Restaurant & Cafe',
-    description: 'Template đặc biệt cho nhà hàng và quán cafe với menu trực tuyến',
-    category: 'Restaurant',
-    image: '/template-restaurant.jpg',
-    tags: ['Food', 'Menu', 'Booking']
-  },
-  {
-    id: '6',
-    name: 'SaaS Landing',
-    description: 'Landing page cho sản phẩm SaaS với pricing và features',
-    category: 'SaaS',
-    image: '/template-saas.jpg',
-    tags: ['Software', 'Subscription', 'Features'],
-    isPopular: true
-  }
-];
-
-const categories = ['All', 'Business', 'Portfolio', 'E-commerce', 'Blog', 'Restaurant', 'SaaS'];
-
 export default function TemplatesPage() {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [landingPages, setLandingPages] = useState<LandingPage[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [pageToDelete, setPageToDelete] = useState<LandingPage | null>(null);
   const router = useRouter();
 
-  const filteredTemplates = projectTemplates.filter(template => {
-    const matchesCategory = selectedCategory === 'All' || template.category === selectedCategory;
-    const matchesSearch = template.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      template.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      template.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesCategory && matchesSearch;
+  // Fetch landing pages from API
+  useEffect(() => {
+    const fetchLandingPages = async () => {
+      try {
+        setLoading(true);
+        const response = await landingAPI.getLandingPages();
+        if (response.success && response.data) {
+          // API trả về LandingPageData[], cần map sang LandingPage[]
+          console.log("response.data", response.data)
+          let data = response.data.data.landingPages
+          const mappedPages: LandingPage[] = data.map((item: any) => ({
+            _id: item._id || item.id,
+            name: item.name || item.title,
+            slug: item.slug,
+            sections: item.sections || [],
+            createdAt: item.createdAt,
+            updatedAt: item.updatedAt
+          }));
+          setLandingPages(mappedPages);
+        }
+      } catch (error) {
+        console.error('Error fetching landing pages:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLandingPages();
+  }, []);
+
+  const filteredPages = landingPages.filter(page => {
+    return page.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      page.slug.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
-  const handleSelectTemplate = (template: Template) => {
-    // Lưu template đã chọn vào localStorage
-    localStorage.setItem('selectedTemplate', JSON.stringify(template));
-    // Chuyển sang màn custom
-    router.push('/custom');
+  const handleViewPage = (page: LandingPage) => {
+    // Mở trang landing page trong tab mới với https://
+    const url = page.slug.startsWith('http') ? page.slug : `https://${page.slug}`;
+    window.open(url, '_blank');
+  };
+
+  const handleEditPage = (page: LandingPage) => {
+    // Chuyển sang trang edit
+    router.push(`/landing-pages/${page._id}/edit`);
+  };
+
+  const handleCreateNew = () => {
+    // Chuyển sang trang tạo mới
+    router.push('/landing-pages/create');
+  };
+
+  const handleDeletePage = (page: LandingPage) => {
+    setPageToDelete(page);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeletePage = async () => {
+    if (!pageToDelete) return;
+
+    try {
+      const response = await landingAPI.deleteLandingPage(pageToDelete._id);
+
+      if (response.success) {
+        alert('Xóa landing page thành công!');
+        // Reload danh sách
+        const updatedPages = landingPages.filter(p => p._id !== pageToDelete._id);
+        setLandingPages(updatedPages);
+      } else {
+        alert('Có lỗi xảy ra: ' + (response.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Error deleting landing page:', error);
+      alert('Có lỗi xảy ra khi xóa landing page');
+    }
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setPageToDelete(null);
   };
 
   return (
     <ContentWrapper>
       <div className="max-w-7xl mx-auto">
-        {/* Hero Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            Chọn Template Landing Page
-          </h1>
-          <p className="text-lg text-gray-600 dark:text-gray-400">
-            Khám phá bộ sưu tập template đa dạng để tạo ra website hoàn hảo cho dự án của bạn
-          </p>
+        {/* Header Section */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+              Danh sách Landing Pages
+            </h1>
+            <p className="text-lg text-gray-600 dark:text-gray-400">
+              Quản lý và chỉnh sửa các landing page của bạn
+            </p>
+          </div>
+          <button
+            onClick={handleCreateNew}
+            className="flex items-center gap-2 bg-[#C9A860] hover:bg-[#B8975A] text-white px-4 py-2 rounded-lg font-medium transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            Tạo mới
+          </button>
         </div>
 
-        {/* Search and Filter */}
-        <div className="mb-8 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <input
-                type="text"
-                placeholder="Tìm kiếm template..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:text-white"
-              />
-            </div>
+        {/* Search */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <input
+              type="text"
+              placeholder="Tìm kiếm theo tên hoặc slug..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#C9A860] focus:border-[#C9A860] dark:bg-gray-700 dark:text-white"
+            />
           </div>
+        </div>
 
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedCategory === category
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'
-                  }`}
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center items-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#C9A860]"></div>
+          </div>
+        )}
+
+        {/* Landing Pages Grid */}
+        {!loading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredPages.map((page) => (
+              <div
+                key={page._id}
+                className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow border border-gray-200 dark:border-gray-700"
               >
-                {category === 'All' ? 'Tất cả' : category}
-              </button>
+                <div className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                        {page.name}
+                      </h3>
+                      <div className="flex items-center gap-2 text-sm">
+                        <ExternalLink className="w-4 h-4 text-gray-400" />
+                        <button
+                          onClick={() => handleViewPage(page)}
+                          className="font-mono text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                        >
+                          {page.slug}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                    <p>Sections: {page.sections.length}</p>
+                    <p>Tạo: {new Date(page.createdAt).toLocaleDateString('vi-VN')}</p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleViewPage(page)}
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
+                    >
+                      <Eye className="w-4 h-4" />
+                      Xem
+                    </button>
+                    <button
+                      onClick={() => handleEditPage(page)}
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm bg-[#C9A860] text-white rounded-md hover:bg-[#B8975A] transition-colors"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Sửa
+                    </button>
+                    <button
+                      onClick={() => handleDeletePage(page)}
+                      className="flex items-center gap-1 px-3 py-1.5 text-sm bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      Xóa
+                    </button>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
-        </div>
+        )}
 
-        {/* Templates Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTemplates.map((template) => (
-            <div
-              key={template.id}
-              className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer group"
-            >
-              <div className="relative">
-                <div className="w-full h-48 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-t-lg flex items-center justify-center">
-                  <div className="text-white text-6xl opacity-20">
-                    📄
-                  </div>
-                </div>
-                {template.isPopular && (
-                  <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">
-                    Phổ biến
-                  </div>
-                )}
-              </div>
-
-              <div className="p-6">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                  {template.name}
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                  {template.description}
-                </p>
-
-                <div className="flex flex-wrap gap-1 mb-4">
-                  {template.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm font-medium text-indigo-600 dark:text-indigo-400">
-                    {template.category}
-                  </span>
-                  <button 
-                    onClick={() => handleSelectTemplate(template)}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-                  >
-                    Chọn Template
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {filteredTemplates.length === 0 && (
+        {/* Empty State */}
+        {!loading && filteredPages.length === 0 && (
           <div className="text-center py-12">
-            <div className="text-gray-400 text-6xl mb-4">🔍</div>
+            <div className="text-gray-400 text-6xl mb-4">📄</div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-              Không tìm thấy template
+              {landingPages.length === 0 ? 'Chưa có landing page nào' : 'Không tìm thấy kết quả'}
             </h3>
-            <p className="text-gray-600 dark:text-gray-400">
-              Thử thay đổi từ khóa tìm kiếm hoặc danh mục
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
+              {landingPages.length === 0
+                ? 'Tạo landing page đầu tiên của bạn'
+                : 'Thử thay đổi từ khóa tìm kiếm'
+              }
             </p>
+            {landingPages.length === 0 && (
+              <button
+                onClick={handleCreateNew}
+                className="inline-flex items-center gap-2 bg-[#C9A860] hover:bg-[#B8975A] text-white px-4 py-2 rounded-lg font-medium transition-colors"
+              >
+                <Plus className="w-5 h-5" />
+                Tạo landing page mới
+              </button>
+            )}
           </div>
         )}
       </div>
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={showDeleteModal}
+        onClose={closeDeleteModal}
+        onConfirm={confirmDeletePage}
+        title="Xóa Landing Page"
+        message="Bạn có chắc chắn muốn xóa landing page này không?"
+        itemName={pageToDelete?.name}
+      />
     </ContentWrapper>
   );
 }

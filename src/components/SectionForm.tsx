@@ -83,7 +83,8 @@ export default function SectionForm({
     'contact',
     'footer',
     'custom',
-    'navigation'
+    'navigation',
+    'news',
   ];
 
   const handleInputChange = (field: keyof SectionFormData, value: string) => {
@@ -113,7 +114,7 @@ export default function SectionForm({
     try {
       // Import API function dynamically to avoid circular imports
       const { landingAPI } = await import('../lib/api');
-      const response = await landingAPI.uploadFile(file);
+      const response = await landingAPI.uploadImage(file);
       
       if (response.success && response.data) {
         const imageUrl = response.data.url;

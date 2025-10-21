@@ -6,7 +6,7 @@ import { authAPI, api } from '@/lib/api';
 import { isAuthenticated } from '@/lib/auth';
 
 export default function Login() {
-    const [email, setEmail] = useState('');
+    const [phoneNumber, setPhoneNumber] = useState('');
     const [password, setPassword] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -22,12 +22,12 @@ export default function Login() {
         }
 
         // Load remembered credentials
-        const rememberedEmail = localStorage.getItem('rememberedEmail');
+        const rememberedPhoneNumber = localStorage.getItem('rememberedPhoneNumber');
         const rememberedPassword = localStorage.getItem('rememberedPassword');
         const wasRemembered = localStorage.getItem('rememberMe') === 'true';
 
-        if (wasRemembered && rememberedEmail && rememberedPassword) {
-            setEmail(rememberedEmail);
+        if (wasRemembered && rememberedPhoneNumber && rememberedPassword) {
+            setPhoneNumber(rememberedPhoneNumber);
             setPassword(rememberedPassword);
             setRememberMe(true);
         }
@@ -39,8 +39,8 @@ export default function Login() {
         setError('');
 
         // Client-side validation
-        if (!email || !email.trim()) {
-            setError('Vui lòng nhập email.');
+        if (!phoneNumber || !phoneNumber.trim()) {
+            setError('Vui lòng nhập số điện thoại.');
             setIsLoading(false);
             return;
         }
@@ -51,10 +51,10 @@ export default function Login() {
             return;
         }
 
-        // Email format validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            setError('Email không đúng định dạng. Vui lòng nhập email hợp lệ.');
+        // Phone format validation
+        const phoneRegex = /^[0-9]{10,11}$/;
+        if (!phoneRegex.test(phoneNumber.replace(/[^0-9]/g, ''))) {
+            setError('Số điện thoại không đúng định dạng. Vui lòng nhập 10-11 số.');
             setIsLoading(false);
             return;
         }
@@ -68,9 +68,9 @@ export default function Login() {
 
         try {
             // Call login API
-            const response = await authAPI.login({ email, password });
-            if (response.success == true) {
-                const { token, user } = response.data?.data;
+            const response = await authAPI.login({ phoneNumber, password });
+            if (response.success == true && response.data) {
+                const { token, user } = response.data.data;
 
                 // Set token in API client for future requests
                 api.setToken(token);
@@ -82,12 +82,12 @@ export default function Login() {
 
                 // Handle remember me functionality
                 if (rememberMe) {
-                    localStorage.setItem('rememberedEmail', email);
+                    localStorage.setItem('rememberedPhoneNumber', phoneNumber);
                     localStorage.setItem('rememberedPassword', password);
                     localStorage.setItem('rememberMe', 'true');
                 } else {
                     // Clear remembered credentials if not checked
-                    localStorage.removeItem('rememberedEmail');
+                    localStorage.removeItem('rememberedPhoneNumber');
                     localStorage.removeItem('rememberedPassword');
                     localStorage.removeItem('rememberMe');
                 }
@@ -104,10 +104,10 @@ export default function Login() {
                     // Check for specific error types
                     if (error.includes('password') || error.includes('mật khẩu') || error.includes('incorrect') || error.includes('wrong')) {
                         errorMessage = 'Mật khẩu không chính xác. Vui lòng kiểm tra lại.';
-                    } else if (error.includes('email') || error.includes('user') || error.includes('account') || error.includes('not found') || error.includes('không tồn tại')) {
-                        errorMessage = 'Tài khoản không tồn tại. Vui lòng kiểm tra lại email.';
+                    } else if (error.includes('phone') || error.includes('user') || error.includes('account') || error.includes('not found') || error.includes('không tồn tại')) {
+                        errorMessage = 'Tài khoản không tồn tại. Vui lòng kiểm tra lại số điện thoại.';
                     } else if (error.includes('invalid') || error.includes('format') || error.includes('định dạng')) {
-                        errorMessage = 'Email không đúng định dạng. Vui lòng nhập email hợp lệ.';
+                        errorMessage = 'Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại hợp lệ.';
                     } else if (error.includes('blocked') || error.includes('disabled') || error.includes('bị khóa')) {
                         errorMessage = 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
                     } else if (error.includes('expired') || error.includes('hết hạn')) {
@@ -136,7 +136,7 @@ export default function Login() {
                 } else if (errorStr.includes('400')) {
                     errorMessage = 'Thông tin đăng nhập không hợp lệ. Vui lòng kiểm tra lại.';
                 } else if (errorStr.includes('401')) {
-                    errorMessage = 'Email hoặc mật khẩu không chính xác.';
+                    errorMessage = 'Số điện thoại hoặc mật khẩu không chính xác.';
                 } else if (errorStr.includes('403')) {
                     errorMessage = 'Tài khoản không có quyền truy cập.';
                 } else if (errorStr.includes('404')) {
@@ -183,18 +183,18 @@ export default function Login() {
 
                     <div className="space-y-4">
                         <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                                Email
+                            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Số điện thoại
                             </label>
                             <input
-                                id="email"
-                                name="email"
-                                type="email"
+                                id="phone"
+                                name="phone"
+                                type="tel"
                                 required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
+                                value={phoneNumber}
+                                onChange={(e) => setPhoneNumber(e.target.value)}
                                 className="mt-1 block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[#02272e] focus:border-[#02272e] dark:bg-gray-700 dark:text-white"
-                                placeholder="Nhập email của bạn"
+                                placeholder="Nhập số điện thoại của bạn"
                             />
                         </div>
 

@@ -40,10 +40,10 @@ export const authUtils = {
   },
 
   // Login helper
-  login: async (email: string, password: string) => {
+  login: async (phoneNumber: string, password: string) => {
     try {
       const { authAPI } = await import('../lib/api');
-      const response = await authAPI.login({ email, password });
+      const response = await authAPI.login({ phoneNumber, password });
       
       console.log('Auth login response:', response);
       

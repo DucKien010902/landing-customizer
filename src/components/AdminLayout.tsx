@@ -9,7 +9,7 @@ import React from 'react';
 
 const menu = [
   {
-    label: 'Dashboard',
+    label: 'Home',
     path: '/home',
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -140,7 +140,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="absolute bottom-4 left-4 right-4">
               <div className="p-3 bg-black/20 rounded-lg border border-[#C9A860]/20">
                 <p className="text-xs text-[#C9A860]/80 text-center">
-                  Landing Customizer v1.0
+                  Landing Customizer v1.6.27
                 </p>
               </div>
             </div>

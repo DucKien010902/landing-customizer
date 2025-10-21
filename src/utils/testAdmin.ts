@@ -3,9 +3,13 @@ export const setAdminUser = () => {
   if (typeof window !== 'undefined') {
     const adminUser = {
       id: 'admin-001',
-      name: 'Nguyễn Văn Admin',
-      email: 'admin@namsonland.com',
-      role: 'admin'
+      username: 'testadmin',
+      email: 'testadmin@example.com',
+      phoneNumber: '0123456789',
+      role: 'admin',
+      isActive: true,
+      canAccessCustomize: true,
+      lastLogin: new Date().toISOString()
     };
     
     const mockToken = 'mock-admin-token-' + Date.now();
@@ -25,9 +29,13 @@ export const setRegularUser = () => {
   if (typeof window !== 'undefined') {
     const regularUser = {
       id: 'user-001',
-      name: 'Nguyễn Văn User',
-      email: 'user@namsonland.com',
-      role: 'user'
+      username: 'testuser',
+      email: 'testuser@example.com',
+      phoneNumber: '0987654321',
+      role: 'user',
+      isActive: true,
+      canAccessCustomize: false,
+      lastLogin: new Date().toISOString()
     };
     
     const mockToken = 'mock-user-token-' + Date.now();

@@ -3,38 +3,48 @@
 import { useState, useEffect } from 'react';
 
 interface User {
-  id?: string;
-  name: string;
+  id: string;
+  username: string;
   email: string;
+  phoneNumber: string;
   role: string;
+  isActive: boolean;
+  canAccessCustomize: boolean;
+  lastLogin: string;
 }
 
 export function useRole() {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const userData = localStorage.getItem('user');
-    if (userData && userData !== 'undefined' && userData !== 'null') {
-      try {
-        const parsedUser = JSON.parse(userData);
-        setUser(parsedUser);
-      } catch (error) {
-        console.error('Error parsing user data:', error);
-        // Set default admin user if parsing fails
-        setUser({
-          name: 'Nguyễn Văn Admin',
-          email: 'admin@namsonland.com',
-          role: 'admin'
-        });
+    const loadUserData = () => {
+      const userData = localStorage.getItem('user');
+      
+      if (userData && userData !== 'undefined' && userData !== 'null') {
+        try {
+          const parsedUser = JSON.parse(userData);
+          setUser(parsedUser);
+        } catch (error) {
+          setUser(null);
+        }
+      } else {
+        setUser(null);
       }
-    } else {
-      // Set default admin user if no data
-      setUser({
-        name: 'Nguyễn Văn Admin',
-        email: 'admin@namsonland.com',
-        role: 'admin'
-      });
-    }
+      setIsLoading(false);
+    };
+
+    loadUserData();
+
+    // Listen for storage changes
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'user') {
+        loadUserData();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   const isAdmin = () => {
@@ -54,8 +64,9 @@ export function useRole() {
 
   return {
     user,
-    isAdmin: isAdmin(),
+    isAdmin: Boolean(user && (user.role === 'admin' || user.role === 'Quản trị viên')),
     hasRole,
     canAccess,
+    isLoading,
   };
 }

@@ -22,7 +22,12 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   const adminRoutes = [
     '/admin',
     '/admin/templates',
-    '/admin/templates/create'
+    '/admin/templates/create',
+    '/admin/sections',
+    '/admin/sections/create',
+    '/admin/landing-pages',
+    '/admin/user-permissions',
+    '/sections'  // User-facing sections page also requires admin
   ];
 
   // Check if current route needs layout
@@ -45,10 +50,7 @@ export default function ProtectedLayout({ children }: ProtectedLayoutProps) {
   const isPublicRoute = publicRoutes.includes(pathname);
 
   return (
-    <AuthGuard 
-      requireAuth={!isPublicRoute}
-      requireAdmin={requiresAdmin}
-    >
+    <AuthGuard adminOnly={requiresAdmin}>
       {needsLayout ? (
         <PersistentLayout>
           {children}

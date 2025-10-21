@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import AdminLayout from '@/components/AdminLayout';
+import ContentWrapper from '@/components/ContentWrapper';
 import { User, Mail, Phone, Shield, Calendar, CheckCircle, XCircle, Edit2, Save, X } from 'lucide-react';
 
 interface UserProfile {
@@ -35,34 +35,10 @@ const ProfilePage = () => {
           setEditForm(parsedUser);
         } catch (error) {
           console.error('Error parsing user data:', error);
-          // Mock data for demo
-          const mockUser: UserProfile = {
-            id: "68e32751020b9f4e69ad1aeb",
-            username: "admin2025",
-            email: "hiepnguyenxuan151@gmail.com",
-            phoneNumber: "+84962523878",
-            role: "admin",
-            isActive: true,
-            canAccessCustomize: true,
-            lastLogin: "2025-10-06T06:34:28.982Z"
-          };
-          setUser(mockUser);
-          setEditForm(mockUser);
+          setUser(null);
         }
       } else {
-        // Mock data for demo
-        const mockUser: UserProfile = {
-          id: "68e32751020b9f4e69ad1aeb",
-          username: "admin2025",
-          email: "hiepnguyenxuan151@gmail.com",
-          phoneNumber: "+84962523878",
-          role: "admin",
-          isActive: true,
-          canAccessCustomize: true,
-          lastLogin: "2025-10-06T06:34:28.982Z"
-        };
-        setUser(mockUser);
-        setEditForm(mockUser);
+        setUser(null);
       }
     }
   }, []);
@@ -116,19 +92,19 @@ const ProfilePage = () => {
 
   if (!user) {
     return (
-      <AdminLayout>
+      <ContentWrapper>
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#C9A860] mx-auto mb-4"></div>
             <p className="text-gray-600">Đang tải thông tin...</p>
           </div>
         </div>
-      </AdminLayout>
+      </ContentWrapper>
     );
   }
 
   return (
-    <AdminLayout>
+    <ContentWrapper>
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -212,7 +188,7 @@ const ProfilePage = () => {
                       <User className="w-5 h-5 text-blue-600" />
                     </div>
                     <div className="flex-1">
-                      <label className="text-sm font-medium text-gray-500">Tên đăng nhập</label>
+                      <label className="text-sm font-medium text-gray-500">Tên người dùng</label>
                       {isEditing ? (
                         <input
                           type="text"
@@ -346,7 +322,7 @@ const ProfilePage = () => {
           </div>
         </div>
       </div>
-    </AdminLayout>
+    </ContentWrapper>
   );
 };
 

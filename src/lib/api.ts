@@ -130,11 +130,12 @@ export { ApiClient };
 // ============================================
 
 export interface LoginRequest {
-  email: string;
+  phoneNumber: string;
   password: string;
 }
 
 export interface RegisterRequest {
+  phoneNumber: string;
   email: string;
   password: string;
   name: string;
@@ -144,6 +145,7 @@ export interface RegisterRequest {
 export interface AuthResponse {
   user: {
     id: string;
+    phoneNumber: string;
     email: string;
     name: string;
     avatar?: string;
@@ -155,6 +157,7 @@ export interface AuthResponse {
 
 export interface UserProfile {
   id: string;
+  phoneNumber: string;
   email: string;
   name: string;
   avatar?: string;
@@ -208,8 +211,8 @@ export const authAPI = {
   },
 
   // Forgot password
-  forgotPassword: (email: string): Promise<ApiResponse<{ message: string }>> => {
-    return api.post<{ message: string }>('/auth/forgot-password', { email });
+  forgotPassword: (phoneNumber: string): Promise<ApiResponse<{ message: string }>> => {
+    return api.post<{ message: string }>('/auth/forgot-password', { phoneNumber });
   },
 
   // Reset password
@@ -222,6 +225,33 @@ export const authAPI = {
     return api.post<void>('/auth/verify-email', { token });
   },
 };
+
+// ============================================
+// SECTION TEMPLATE APIs
+// ============================================
+
+export interface SectionTemplate {
+  _id?: string;
+  name: string;
+  type: string;
+  code: string;
+  previewImage: string;
+  fields?: Array<{
+    title: string;
+    type: string;
+    order: number;
+    defaultValue?: any;
+  }>;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface SectionTemplatesResponse {
+  data: SectionTemplate[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
 
 // ============================================
 // LANDING PAGE APIs
@@ -275,20 +305,34 @@ export const landingAPI = {
   getLandingPage: (id: string): Promise<ApiResponse<LandingPageData>> => {
     return api.get<LandingPageData>(`/landing-pages/${id}`);
   },
+  // Get a specific landing page by ID
+  deleteLandingPage: (id: string): Promise<ApiResponse<LandingPageData>> => {
+    return api.delete<LandingPageData>(`/landing-pages/${id}`);
+  },
 
   // Create a new landing page
   createLandingPage: (data: Omit<LandingPageData, 'id' | 'createdAt' | 'updatedAt'>): Promise<ApiResponse<LandingPageData>> => {
     return api.post<LandingPageData>('/landing-pages', data);
   },
 
+  // Create landing page with sections
+  createLandingPageWithSections: (data: any): Promise<ApiResponse<any>> => {
+    return api.post<any>('/landing-pages/with-sections', data);
+  },
+
+  // Update landing page with sections
+  updateLandingPageWithSections: (id: string, data: any): Promise<ApiResponse<any>> => {
+    return api.put<any>(`/landing-pages/with-sections/${id}`, data);
+  },
+
+  // Update landing page with sections
+  detailLandingPageWithSections: (id: string): Promise<ApiResponse<any>> => {
+    return api.get<any>(`/landing-pages/with-sections/${id}`);
+  },
+
   // Update an existing landing page
   updateLandingPage: (id: string, data: Partial<LandingPageData>): Promise<ApiResponse<LandingPageData>> => {
     return api.put<LandingPageData>(`/landing-pages/${id}`, data);
-  },
-
-  // Delete a landing page
-  deleteLandingPage: (id: string): Promise<ApiResponse<void>> => {
-    return api.delete<void>(`/landing-pages/${id}`);
   },
 
   // Get available templates
@@ -307,9 +351,9 @@ export const landingAPI = {
   // Upload image for landing page
   uploadImage: (file: File): Promise<ApiResponse<{ url: string }>> => {
     const formData = new FormData();
-    formData.append('image', file);
+    formData.append('file', file);
 
-    return api.request<{ url: string }>('/upload/image', {
+    return api.request<{ url: string }>('/upload/uploadfile', {
       method: 'POST',
       body: formData,
       headers: {
@@ -330,11 +374,39 @@ export const landingAPI = {
 
   // Get analytics for landing page
   getAnalytics: (id: string, dateRange?: { from: string; to: string }): Promise<ApiResponse<any>> => {
-    const endpoint = dateRange 
+    const endpoint = dateRange
       ? `/landing-pages/${id}/analytics?from=${dateRange.from}&to=${dateRange.to}`
       : `/landing-pages/${id}/analytics`;
-    
+
     return api.get<any>(endpoint);
+  },
+
+  // Section Templates API functions
+  getSectionTemplates: (page: number = 1, limit: number = 10): Promise<ApiResponse<SectionTemplatesResponse>> => {
+    return api.get<SectionTemplatesResponse>(`/section-templates?page=${page}&limit=${limit}`);
+  },
+
+  getSectionTemplate: (id: string): Promise<ApiResponse<SectionTemplate>> => {
+    return api.get<SectionTemplate>(`/section-templates/${id}`);
+  },
+  getSectionTemplatesByType: (type: string): Promise<ApiResponse<SectionTemplate[]>> => {
+    return api.get<SectionTemplate[]>(`/section-templates/type/${type}`);
+  },
+
+  getSectionTemplatesByCode: (code: string): Promise<ApiResponse<SectionTemplate[]>> => {
+    return api.get<SectionTemplate[]>(`/section-templates/code/${code}`);
+  },
+
+  createSectionTemplate: (data: Omit<SectionTemplate, '_id' | 'createdAt' | 'updatedAt'>): Promise<ApiResponse<SectionTemplate>> => {
+    return api.post<SectionTemplate>('/section-templates', data);
+  },
+
+  updateSectionTemplate: (id: string, data: Partial<SectionTemplate>): Promise<ApiResponse<SectionTemplate>> => {
+    return api.put<SectionTemplate>(`/section-templates/${id}`, data);
+  },
+
+  deleteSectionTemplate: (id: string): Promise<ApiResponse<void>> => {
+    return api.delete<void>(`/section-templates/${id}`);
   },
 };
 
