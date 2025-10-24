@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ContentWrapper from '@/components/ContentWrapper';
+import ImageUpload from '@/components/ImageUpload';
 
 interface LandingPage {
   id: string;
@@ -88,6 +89,7 @@ export default function LandingPagesPage() {
   const [landingPages, setLandingPages] = useState<LandingPage[]>(mockLandingPages);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [editingThumbnail, setEditingThumbnail] = useState<string | null>(null);
   const router = useRouter();
 
   const filteredPages = landingPages.filter(page => {
@@ -110,6 +112,17 @@ export default function LandingPagesPage() {
     if (confirm('Bạn có chắc muốn xóa landing page này?')) {
       setLandingPages(pages => pages.filter(p => p.id !== pageId));
     }
+  };
+
+  const handleThumbnailUpdate = (pageId: string, thumbnailUrl: string) => {
+    setLandingPages(pages => 
+      pages.map(page => 
+        page.id === pageId 
+          ? { ...page, thumbnail: thumbnailUrl }
+          : page
+      )
+    );
+    setEditingThumbnail(null);
   };
 
   return (
@@ -246,8 +259,28 @@ export default function LandingPagesPage() {
                   <tr key={page.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4">
                       <div className="flex items-center">
-                        <div className="w-12 h-12 bg-gradient-to-br from-[#C9A860] to-[#D4AF37] rounded-lg flex items-center justify-center mr-4">
-                          <span className="text-white text-lg">🌐</span>
+                        <div className="relative group mr-4">
+                          {page.thumbnail ? (
+                            <img
+                              src={page.thumbnail}
+                              alt={page.name}
+                              className="w-12 h-12 object-cover rounded-lg border border-gray-200"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 bg-gradient-to-br from-[#C9A860] to-[#D4AF37] rounded-lg flex items-center justify-center">
+                              <span className="text-white text-lg">🌐</span>
+                            </div>
+                          )}
+                          <button
+                            onClick={() => setEditingThumbnail(page.id)}
+                            className="absolute inset-0 bg-black/50 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                            title="Cập nhật thumbnail"
+                          >
+                            <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                          </button>
                         </div>
                         <div>
                           <div className="text-sm font-medium text-[#1A3F47]">
@@ -326,6 +359,54 @@ export default function LandingPagesPage() {
             >
               Chọn Template
             </button>
+          </div>
+        )}
+
+        {/* Thumbnail Upload Modal */}
+        {editingThumbnail && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-gray-900">
+                  Cập nhật Thumbnail
+                </h3>
+                <button
+                  onClick={() => setEditingThumbnail(null)}
+                  className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors"
+                >
+                  <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              
+              <div className="mb-4">
+                <p className="text-sm text-gray-600 mb-4">
+                  Chọn ảnh thumbnail mới cho landing page này. Bạn có thể cắt ảnh để phù hợp với kích thước hiển thị.
+                </p>
+                
+                <ImageUpload
+                  value={landingPages.find(p => p.id === editingThumbnail)?.thumbnail || ''}
+                  onChange={(url) => handleThumbnailUpdate(editingThumbnail, url)}
+                  placeholder="Chọn ảnh thumbnail..."
+                />
+              </div>
+              
+              <div className="flex justify-end gap-3">
+                <button
+                  onClick={() => setEditingThumbnail(null)}
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+                >
+                  Hủy
+                </button>
+                <button
+                  onClick={() => setEditingThumbnail(null)}
+                  className="px-4 py-2 bg-[#C9A860] hover:bg-[#B8975A] text-white rounded-lg transition-colors"
+                >
+                  Xong
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>
