@@ -5,11 +5,12 @@ import { authAPI, landingAPI, LoginRequest, RegisterRequest } from '@/lib/api';
 
 export default function ApiDemo() {
   const [loginForm, setLoginForm] = useState<LoginRequest>({ email: '', password: '' });
-  const [registerForm, setRegisterForm] = useState<RegisterRequest>({ 
-    email: '', 
-    password: '', 
+  const [registerForm, setRegisterForm] = useState<RegisterRequest>({
+    email: '',
+    password: '',
     name: '',
-    confirmPassword: '' 
+    phoneNumber: '',
+    confirmPassword: ''
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
@@ -18,10 +19,10 @@ export default function ApiDemo() {
   const handleLogin = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await authAPI.login(loginForm);
-      
+
       if (response.success && response.data) {
         setMessage(`Login successful! Welcome ${response.data.user.name}`);
         // Store token in API client
@@ -40,10 +41,10 @@ export default function ApiDemo() {
   const handleRegister = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await authAPI.register(registerForm);
-      
+
       if (response.success && response.data) {
         setMessage(`Registration successful! Welcome ${response.data.user.name}`);
       } else {
@@ -60,10 +61,10 @@ export default function ApiDemo() {
   const handleGetProfile = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await authAPI.getProfile();
-      
+
       if (response.success && response.data) {
         setMessage(`Profile: ${response.data.name} (${response.data.email})`);
       } else {
@@ -80,10 +81,10 @@ export default function ApiDemo() {
   const handleLogout = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await authAPI.logout();
-      
+
       if (response.success) {
         setMessage('Logout successful!');
         // Clear token from API client
@@ -102,13 +103,13 @@ export default function ApiDemo() {
   const handleChangePassword = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await authAPI.changePassword({
         currentPassword: 'oldpassword',
         newPassword: 'newpassword'
       });
-      
+
       if (response.success) {
         setMessage('Password changed successfully!');
       } else {
@@ -125,10 +126,10 @@ export default function ApiDemo() {
   const handleGetLandingPages = async () => {
     setLoading(true);
     setMessage('');
-    
+
     try {
       const response = await landingAPI.getLandingPages();
-      
+
       if (response.success && response.data) {
         setMessage(`Found ${response.data.length} landing pages`);
       } else {
@@ -247,7 +248,7 @@ export default function ApiDemo() {
           >
             {loading ? 'Loading...' : 'Get Profile'}
           </button>
-          
+
           <button
             onClick={handleLogout}
             disabled={loading}
@@ -255,7 +256,7 @@ export default function ApiDemo() {
           >
             {loading ? 'Logging out...' : 'Logout'}
           </button>
-          
+
           <button
             onClick={handleChangePassword}
             disabled={loading}
