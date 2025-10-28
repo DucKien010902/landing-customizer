@@ -41,7 +41,7 @@ export default function EditSection() {
       const response = await landingAPI.getSectionTemplate(sectionId);
       
       if (response.success && response.data) {
-        setSection(response.data.data);
+        setSection((response.data as any).data);
       } else {
         showError('Lỗi tải dữ liệu', response.error || 'Không thể tải thông tin section');
         router.push('/admin/sections');
