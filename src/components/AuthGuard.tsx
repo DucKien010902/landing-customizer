@@ -13,7 +13,7 @@ export default function AuthGuard({
   children, 
   adminOnly = false 
 }: AuthGuardProps) {
-  const { isAuthenticated, isAdmin, isLoading } = useAuth();
+  const { isAuthenticated, isAdmin, isLoading } = useAuth() as any;
   const router = useRouter();
   const pathname = usePathname();
 
