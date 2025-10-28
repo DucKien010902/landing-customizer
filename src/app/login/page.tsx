@@ -70,7 +70,7 @@ export default function Login() {
             // Call login API
             const response = await authAPI.login({ phoneNumber, password });
             if (response.success == true && response.data) {
-                const { token, user } = response.data.data;
+                const { token, user } = (response.data as any).data;
 
                 // Set token in API client for future requests
                 api.setToken(token);

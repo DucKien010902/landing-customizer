@@ -115,7 +115,7 @@ export default function EditLandingPage() {
                                 const templateResponse = await landingAPI.getSectionTemplatesByCode(apiSection.section.templateCode);
                                 console.log('Template response:', templateResponse);
                                 if (templateResponse.success) {
-                                    const templateDetail = templateResponse.data.data;
+                                    const templateDetail = (templateResponse.data as any).data;
                                     console.log('templateDetail response:', templateDetail);
                                     template = {
                                         ...template,
@@ -172,7 +172,7 @@ export default function EditLandingPage() {
                 const response = await landingAPI.getSectionTemplates(1, 50);
                 if (response.success && response.data) {
                     console.log("response", response)
-                    setSectionTemplates(response.data.data);
+                    setSectionTemplates((response.data as any).data);
                 }
             } catch (error) {
                 console.error('Error fetching section templates:', error);
@@ -194,7 +194,7 @@ export default function EditLandingPage() {
             const response = await landingAPI.getSectionTemplatesByType(sectionType);
             if (response.success && response.data) {
                 console.log("response 2", response)
-                setSectionTemplates(response.data.data);
+                setSectionTemplates((response.data as any).data);
             } else {
                 setSectionTemplates([]);
             }

@@ -56,7 +56,7 @@ export default function CreateLandingPage() {
                 setTemplatesLoading(true);
                 const response = await landingAPI.getSectionTemplates(1, 50);
                 if (response.success && response.data) {
-                    setSectionTemplates(response.data.data);
+                    setSectionTemplates((response.data as any).data);
                 }
             } catch (error) {
                 console.error('Error fetching section templates:', error);
@@ -101,7 +101,7 @@ export default function CreateLandingPage() {
             setTemplatesLoading(true);
             const response = await landingAPI.getSectionTemplatesByType(sectionType);
             if (response.success && response.data) {
-                setSectionTemplates(response.data.data);
+                setSectionTemplates((response.data as any).data);
             } else {
                 setSectionTemplates([]);
             }

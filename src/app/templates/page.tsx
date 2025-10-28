@@ -45,7 +45,7 @@ export default function TemplatesPage() {
         if (response.success && response.data) {
           // API trả về LandingPageData[], cần map sang LandingPage[]
           console.log("response.data", response.data)
-          let data = response.data.data.landingPages
+          let data = (response.data as any).data.landingPages
           const mappedPages: LandingPage[] = data.map((item: any) => ({
             _id: item._id || item.id,
             name: item.name || item.title,

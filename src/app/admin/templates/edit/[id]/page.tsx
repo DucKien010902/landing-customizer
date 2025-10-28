@@ -37,13 +37,13 @@ export default function EditSectionTemplate() {
       try {
         const response = await landingAPI.getSectionTemplate(id);
         
-        if (response.success && response.data.data) {
+        if (response.success && (response.data as any).data) {
           setSectionData({
-            name: response.data.data.name || '',
-            type: response.data.data.type || '',
-            code: response.data.data.code || '',
-            previewImage: response.data.data.previewImage || '',
-            fields: response.data.data.fields || []
+            name: (response.data as any).data.name || '',
+            type: (response.data as any).data.type || '',
+            code: (response.data as any).data.code || '',
+            previewImage: (response.data as any).data.previewImage || '',
+            fields: (response.data as any).data.fields || []
           });
         } else {
           showError('Lỗi tải dữ liệu', response.error || 'Không thể tải dữ liệu section');
