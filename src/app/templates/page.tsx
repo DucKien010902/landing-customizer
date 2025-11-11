@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import ContentWrapper from '@/components/ContentWrapper';
 import DeleteConfirmModal from '@/components/DeleteConfirmModal';
 import { landingAPI } from '@/lib/api';
-import { Search, Filter, Star, Eye, Edit, Plus, ExternalLink, Trash2 } from 'lucide-react';
+import { Edit, ExternalLink, Eye, Plus, Search, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 interface LandingPage {
   _id: string;
@@ -73,7 +73,7 @@ export default function TemplatesPage() {
 
   const handleViewPage = (page: LandingPage) => {
     // Mở trang landing page trong tab mới với https://
-    const url = page.slug.startsWith('http') ? page.slug : `https://${page.slug}`;
+    const url = page.slug.startsWith('http') ? page.slug : `https://${page.slug}.nsland.vn`;
     window.open(url, '_blank');
   };
 

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { Upload, X, Image as ImageIcon, Loader2, Plus, Trash2, GripVertical, Type } from 'lucide-react';
+import { GripVertical, Image as ImageIcon, Loader2, Plus, Trash2, Type, Upload, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 
 interface FieldData {
   title: string;
@@ -54,7 +54,7 @@ export default function SectionForm({
       previewImage: initialData?.previewImage || '',
       fields: initialData?.fields || []
     };
-    
+
     // Only update if there's actually a change
     setFormData(prevData => {
       if (JSON.stringify(prevData) !== JSON.stringify(newData)) {
@@ -63,7 +63,7 @@ export default function SectionForm({
       }
       return prevData;
     });
-    
+
     setImagePreview(prev => {
       const newPreview = initialData?.previewImage || '';
       if (prev !== newPreview) {
@@ -85,6 +85,8 @@ export default function SectionForm({
     'custom',
     'navigation',
     'news',
+    'overview',
+    'introduct1'
   ];
 
   const handleInputChange = (field: keyof SectionFormData, value: string) => {
@@ -115,7 +117,7 @@ export default function SectionForm({
       // Import API function dynamically to avoid circular imports
       const { landingAPI } = await import('../lib/api');
       const response = await landingAPI.uploadImage(file);
-      
+
       if (response.success && response.data) {
         const imageUrl = response.data.url;
         setFormData(prev => ({ ...prev, previewImage: imageUrl }));
@@ -173,7 +175,7 @@ export default function SectionForm({
   const updateField = (index: number, updates: Partial<FieldData>) => {
     setFormData(prev => ({
       ...prev,
-      fields: prev.fields.map((field, i) => 
+      fields: prev.fields.map((field, i) =>
         i === index ? { ...field, ...updates } : field
       )
     }));
@@ -181,12 +183,12 @@ export default function SectionForm({
 
   const moveField = (fromIndex: number, toIndex: number) => {
     if (fromIndex === toIndex) return;
-    
+
     setFormData(prev => {
       const newFields = [...prev.fields];
       const [movedField] = newFields.splice(fromIndex, 1);
       newFields.splice(toIndex, 0, movedField);
-      
+
       // Update order
       return {
         ...prev,
@@ -223,7 +225,7 @@ export default function SectionForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -308,7 +310,7 @@ export default function SectionForm({
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Ảnh Preview *
           </label>
-          
+
           {/* Image Preview */}
           {imagePreview ? (
             <div className="relative mb-4">
@@ -360,7 +362,7 @@ export default function SectionForm({
               Hỗ trợ: JPG, PNG, GIF (tối đa 5MB)
             </span>
           </div>
-          
+
           {errors.previewImage && <p className="mt-1 text-sm text-red-600">{errors.previewImage}</p>}
         </div>
 

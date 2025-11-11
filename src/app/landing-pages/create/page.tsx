@@ -1,11 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import ContentWrapper from '@/components/ContentWrapper';
 import ImageUpload from '@/components/ImageUpload';
 import { landingAPI } from '@/lib/api';
-import { Plus, X, Eye, ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Save, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+// ===== INTERFACES ĐÃ CẬP NHẬT =====
+
+interface SectionField {
+    _id: string;
+    title: string;
+    type: 'text' | 'image' | 'textarea' | 'array'; // <-- Đã thêm 'array'
+    defaultValue: any; // <-- Đã đổi sang 'any'
+    order: number;
+}
 
 interface SectionTemplate {
     _id: string;
@@ -13,29 +23,30 @@ interface SectionTemplate {
     code: string;
     name: string;
     previewImage: string;
-    fields: Array<{
-        title: string;
-        type: 'text' | 'image' | 'textarea';
-        defaultValue: string;
-        order: number;
-        _id: string;
-    }>;
+    fields: Array<SectionField>; // <-- Sử dụng interface mới
 }
 
 interface SelectedSection {
     templateId: string;
     template: SectionTemplate;
     order: number;
-    data: Record<string, string>;
+    data: Record<string, any>; // <-- Đã đổi 'string' -> 'any'
 }
+// ======================================
 
 const SECTION_TYPES = [
     'hero',
-    'project',
-    'about',
-    'services',
-    'news',
-    'contact',
+    // 'project',
+    // 'about',
+    // 'services',
+    // 'news',
+    // 'contact',
+    'overview',
+    'introduct1',
+    'location',
+    'potential',
+    'benefit',
+    'footer'
 ];
 
 export default function CreateLandingPage() {
@@ -95,7 +106,7 @@ export default function CreateLandingPage() {
     const handleSelectTemplate = async (sectionIndex: number, sectionType: string) => {
         setSelectedSectionType(`${sectionType}-${sectionIndex}`);
         setShowTemplateSelector(true);
-        
+
         // Load templates by type
         try {
             setTemplatesLoading(true);
@@ -113,6 +124,7 @@ export default function CreateLandingPage() {
         }
     };
 
+    // ===== HÀM ĐÃ CẬP NHẬT =====
     const handleAddSection = (template: SectionTemplate) => {
         // Parse selectedSectionType to get section type and index
         const [sectionType, indexStr] = selectedSectionType.split('-');
@@ -123,9 +135,9 @@ export default function CreateLandingPage() {
             template,
             order: sectionIndex,
             data: template.fields.reduce((acc, field) => {
-                acc[field.title] = field.defaultValue;
+                acc[field.title] = field.defaultValue; // Giữ nguyên, defaultValue giờ có thể là array
                 return acc;
-            }, {} as Record<string, string>)
+            }, {} as Record<string, any>) // <-- Đã đổi type ở đây
         };
 
         // Replace the section at the specific index
@@ -135,6 +147,7 @@ export default function CreateLandingPage() {
         setShowTemplateSelector(false);
         setSelectedSectionType('');
     };
+    // ===========================
 
     const handleRemoveSection = (index: number) => {
         const newSections = selectedSections.filter((_, i) => i !== index);
@@ -152,16 +165,33 @@ export default function CreateLandingPage() {
         setSelectedSections(updatedSections);
     };
 
+    // ===== HÀM MỚI ĐỂ XỬ LÝ MẢNG =====
+    const handleArrayItemChange = (sectionIndex: number, fieldTitle: string, itemIndex: number, value: string) => {
+        const updatedSections = [...selectedSections]; // Lấy sections
+
+        // Lấy mảng data hiện tại
+        const currentArray = updatedSections[sectionIndex].data[fieldTitle];
+
+        // Tạo một mảng mới với item đã được cập nhật (để đảm bảo tính bất biến)
+        const newArray = currentArray.map((item: any, idx: number) => {
+            if (idx === itemIndex) {
+                return { ...item, value: value }; // Cập nhật value
+            }
+            return item;
+        });
+
+        // Gán mảng mới vào data
+        updatedSections[sectionIndex].data[fieldTitle] = newArray;
+
+        // Cập nhật state
+        setSelectedSections(updatedSections);
+    };
+    // =====================================
+
+    // ===== HÀM ĐÃ CẬP NHẬT =====
     const handleSave = async () => {
         if (!landingPageName.trim() || !landingPageSlug.trim()) {
             alert('Vui lòng nhập tên và slug cho landing page');
-            return;
-        }
-
-        // Check if all sections have templates selected
-        const unselectedSections = selectedSections.filter(section => !section.templateId);
-        if (unselectedSections.length > 0) {
-            alert('Vui lòng chọn template cho tất cả các sections');
             return;
         }
 
@@ -179,13 +209,20 @@ export default function CreateLandingPage() {
                         templateCode: section.template.code,
                         sourceType: "local",
                         order: index + 1,
-                        data: Object.entries(section.data).map(([title, value], dataIndex) => ({
-                            title,
-                            type: section.template.fields.find(f => f.title === title)?.type || 'text',
-                            value: value || '',
-                            order: dataIndex + 1,
-                            _id: section.templateId // Temporary ID
-                        }))
+                        // ĐOẠN NÀY ĐÃ SỬA:
+                        data: Object.entries(section.data).map(([title, dataValue], dataIndex) => {
+                            const field = section.template.fields.find(f => f.title === title);
+                            const fieldType = field?.type || 'text';
+                            const fieldId = field?._id || `temp-id-${dataIndex}`; // Sửa lỗi _id
+
+                            return {
+                                title,
+                                type: fieldType,
+                                value: dataValue, // <-- Gán thẳng dataValue (có thể là string hoặc array)
+                                order: dataIndex + 1,
+                                _id: fieldId
+                            };
+                        })
                     },
                     order: index
                 }));
@@ -212,6 +249,7 @@ export default function CreateLandingPage() {
             setLoading(false);
         }
     };
+    // ===========================
 
     return (
         <ContentWrapper>
@@ -342,6 +380,7 @@ export default function CreateLandingPage() {
                                                 </div>
 
                                                 <div className="space-y-4">
+                                                    {/* ===== KHỐI RENDER ĐÃ CẬP NHẬT ===== */}
                                                     {section.template.fields
                                                         .sort((a, b) => a.order - b.order)
                                                         .map((field) => (
@@ -363,7 +402,28 @@ export default function CreateLandingPage() {
                                                                         onChange={(url) => handleSectionDataChange(sectionIndex, field.title, url)}
                                                                         placeholder={`URL hình ảnh cho ${field.title}...`}
                                                                     />
-                                                                ) : (
+
+                                                                ) : field.type === 'array' ? (
+                                                                    <div className="space-y-3 p-3 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-gray-200 dark:border-gray-700">
+                                                                        {Array.isArray(section.data[field.title]) &&
+                                                                            section.data[field.title].map((item: any, itemIndex: number) => (
+                                                                                <div key={itemIndex} className="flex items-center gap-3">
+                                                                                    <label className="flex-shrink-0 text-sm font-medium text-gray-600 dark:text-gray-400 w-1/3 truncate" title={item.key}>
+                                                                                        {item.key}
+                                                                                    </label>
+                                                                                    <input
+                                                                                        type="text"
+                                                                                        value={item.value || ''}
+                                                                                        onChange={(e) => handleArrayItemChange(sectionIndex, field.title, itemIndex, e.target.value)}
+                                                                                        placeholder={`Nhập ${item.key}...`}
+                                                                                        className="w-2/3 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-[#C9A860] focus:border-[#C9A860] dark:bg-gray-700 dark:text-white font-sans"
+                                                                                    />
+                                                                                </div>
+                                                                            ))
+                                                                        }
+                                                                    </div>
+
+                                                                ) : ( // Đây là 'text'
                                                                     <input
                                                                         type="text"
                                                                         value={section.data[field.title] || ''}
@@ -374,6 +434,7 @@ export default function CreateLandingPage() {
                                                                 )}
                                                             </div>
                                                         ))}
+                                                    {/* =================================== */}
                                                 </div>
                                             </div>
 
@@ -433,7 +494,7 @@ export default function CreateLandingPage() {
                                                 <h3 className="text-xl font-bold text-gray-900 mb-2">
                                                     Chưa có template nào
                                                 </h3>
-                                                <p className="text-gray-600 mb-6">
+                                                <p className="text-gray-60CM-0 mb-6">
                                                     Không tìm thấy template cho loại section này
                                                 </p>
                                                 <button
