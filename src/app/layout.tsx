@@ -15,8 +15,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Landing Customizer",
+  title: "Tạo và quản lý trang web Bất Động Sản",
   description: "Tạo website với các template đẹp và hiện đại",
+  icons:{
+    icon:'/images/Logo 4.png'
+  }
 };
 
 export default function RootLayout({
